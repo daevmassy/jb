@@ -20,9 +20,11 @@ export default function Cart({ cart, remove, setCart }){
       .then(r=>r.json())
       .then(data=>{
         if (data && data.id) {
-          alert('Order placed: ' + data.id + '\nYou can track it on Track Order page')
-          setCart([])
-        } else alert('Order failed')
+          alert('Order placed: ' + data.id + '\nYou can track it on Track Order page');
+          setCart([]);
+        } else {
+          alert('Order failed');
+        }
       })
   }
 
@@ -31,20 +33,20 @@ export default function Cart({ cart, remove, setCart }){
     if (method === 'inbucks'){
       if (!t) return alert('Please login to pay with InBucks')
       fetch('http://localhost:4000/api/payments/inbucks/pay', { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+t}, body: JSON.stringify({ amount: total }) })
-        .then(r=>r.json()).then(d=>{ if (d && d.success) postOrder({ userId: tokenUser?.id }) else alert(d.error || 'Payment failed') })
+          .then(r=>r.json()).then(d=>{ if (d && d.success) { postOrder({ userId: tokenUser?.id }); } else { alert(d.error || 'Payment failed'); } })
     } else if (method === 'visa'){
       fetch('http://localhost:4000/api/payments/visa/pay', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ ...card, amount: total }) })
-        .then(r=>r.json()).then(d=>{ if (d && d.success) postOrder({ paymentId: d.paymentId }) else alert(d.error || 'Card declined') })
+          .then(r=>r.json()).then(d=>{ if (d && d.success) { postOrder({ paymentId: d.paymentId }); } else { alert(d.error || 'Card declined'); } })
     } else if (method === 'ecocash'){
       // init
       fetch('http://localhost:4000/api/payments/ecocash/init', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ phone: ecophone, amount: total }) })
-        .then(r=>r.json()).then(d=>{ if (d && d.ref) { setEcoref(d.ref); alert('OTP sent (check server logs). Enter OTP to confirm.') } else alert(d.error || 'Failed') })
+        .then(r=>r.json()).then(d=>{ if (d && d.ref) { setEcoref(d.ref); alert('OTP sent (check server logs). Enter OTP to confirm.'); } else { alert(d.error || 'Failed'); } })
     }
   }
 
   function confirmEco(){
     fetch('http://localhost:4000/api/payments/ecocash/confirm', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ ref: ecoref, otp: ecootp }) })
-      .then(r=>r.json()).then(d=>{ if (d && d.success) postOrder({ paymentId: d.paymentId }) else alert(d.error || 'Failed') })
+      .then(r=>r.json()).then(d=>{ if (d && d.success) { postOrder({ paymentId: d.paymentId }); } else { alert(d.error || 'Failed'); } })
   }
 
   return (
