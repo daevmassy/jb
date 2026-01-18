@@ -1,0 +1,31 @@
+name: Deploy to Render
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    name: Deploy services to Render
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify
+        run: echo "Triggering Render deploys..."
+
+      - name: Deploy server service
+        if: ${{ secrets.RENDER_API_KEY && secrets.RENDER_SERVICE_ID_SERVER }}
+        run: |
+          echo "Deploying server: ${{ secrets.RENDER_SERVICE_ID_SERVER }}"
+          curl -s -X POST "https://api.render.com/v1/services/${{ secrets.RENDER_SERVICE_ID_SERVER }}/deploys" \
+            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
+
+      - name: Deploy frontend static site
+        if: ${{ secrets.RENDER_API_KEY && secrets.RENDER_SERVICE_ID_FRONTEND }}
+        run: |
+          echo "Deploying frontend: ${{ secrets.RENDER_SERVICE_ID_FRONTEND }}"
+          curl -s -X POST "https://api.render.com/v1/services/${{ secrets.RENDER_SERVICE_ID_FRONTEND }}/deploys" \
+            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{}'

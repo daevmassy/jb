@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: curated-server
+    env: node
+    branch: main
+    buildCommand: cd server && npm install
+    startCommand: cd server && npm start
+    plan: free
+    envVars:
+      - key: JWT_SECRET
+        generate: true
+      - key: ADMIN_EMAIL
+        value: owner@example.com
+      - key: SMTP_HOST
+        value: ""
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        value: ""
+      - key: SMTP_PASS
+        value: ""
+
+staticSites:
+  - name: curated-frontend
+    branch: main
+    buildCommand: npm install && npm run build
+    publishPath: dist

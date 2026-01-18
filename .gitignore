@@ -1,0 +1,14 @@
+node_modules/
+dist/
+npm-debug.log
+
+# Local env files
+.env
+server/.env
+
+# Local sqlite DB
+server/curated.db
+
+.vite
+npm-debug.log
+npm-debug.log
